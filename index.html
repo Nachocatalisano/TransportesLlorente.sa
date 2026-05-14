@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transportes Llorente S.A. | Excelencia Logística</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            deep: '#0a1120', 
+                            blue: '#1e293b', 
+                            accent: '#3b82f6' 
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .sidebar-transition { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .edit-border { border: 1px dashed transparent; transition: all 0.2s; }
+        
+        /* Estilos de Edición */
+        .editing .edit-border:hover { border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.05); cursor: text; }
+        .editing img { cursor: pointer; position: relative; }
+        .editing img:hover { filter: brightness(0.7); outline: 3px dashed #3b82f6; }
+        .editing .img-edit-indicator { display: block; }
+        
+        .img-edit-indicator {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(59, 130, 246, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        [contenteditable="true"]:focus { outline: none; background: #fff; box-shadow: 0 0 0 2px #3b82f6; border-radius: 4px; color: #0a1120; }
+        section { scroll-margin-top: 2rem; }
+        .hero-gradient { background: linear-gradient(to right, rgba(10, 17, 32, 0.9) 0%, rgba(10, 17, 32, 0.4) 100%); }
+        #menu-overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        #menu-overlay.active { opacity: 1; pointer-events: auto; }
+        .nav-link { position: relative; opacity: 0.6; transition: all 0.3s; }
+        .nav-link:hover, .nav-link.active { opacity: 1; color: #3b82f6; }
+    </style>
+</head>
+<body class="bg-white text-slate-900 overflow-x-hidden">
+
+    <input type="file" id="imageUploader" accept="image/*" class="hidden">
+    <div id="menu-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 z-40 lg:hidden backdrop-blur-sm"></div>
+
+    <nav id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-brand-deep text-white z-50 sidebar-transition -translate-x-full lg:translate-x-0 border-r border-white/5 shadow-2xl">
+        <div class="p-10 flex flex-col h-full">
+            <div class="mb-16">
+                <!-- Se eliminó el texto Corporativo aquí -->
+                <div class="text-[10px] tracking-[0.3em] text-brand-accent font-bold uppercase mb-2"></div>
+                <div class="text-xl font-black tracking-tight leading-none uppercase">TRANSPORTES <br><span class="font-light text-slate-500 italic lowercase">Llorente S.A.</span></div>
+                <div class="h-0.5 w-8 bg-brand-accent mt-6"></div>
+            </div>
+            
+            <ul class="space-y-8 flex-grow">
+                <li><a href="#home" class="nav-link block text-[10px] font-bold tracking-widest uppercase" onclick="handleNavClick(event, 'home')">Inicio</a></li>
+                <li><a href="#nosotros" class="nav-link block text-[10px] font-bold tracking-widest uppercase" onclick="handleNavClick(event, 'nosotros')">Trayectoria</a></li>
+                <li><a href="#servicios" class="nav-link block text-[10px] font-bold tracking-widest uppercase" onclick="handleNavClick(event, 'servicios')">Servicios</a></li>
+                <li><a href="#adicionales" class="nav-link block text-[10px] font-bold tracking-widest uppercase" onclick="handleNavClick(event, 'adicionales')">Valor Añadido</a></li>
+                <li><a href="#faq" class="nav-link block text-[10px] font-bold tracking-widest uppercase" onclick="handleNavClick(event, 'faq')">Ayuda</a></li>
+                <li><a href="#contacto" class="nav-link block text-[10px] font-bold tracking-widest uppercase" onclick="handleNavClick(event, 'contacto')">Contacto</a></li>
+            </ul>
+
+            <div class="mt-auto border-t border-white/10 pt-8">
+                <button onclick="toggleEditMode()" id="editToggleBtn" class="w-full text-[9px] font-bold uppercase tracking-widest border border-white/20 hover:border-brand-accent py-4 rounded-sm transition-all duration-300">
+                    Modo Edición
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="lg:ml-72 min-h-screen transition-all duration-300 relative">
+        
+        <button onclick="toggleSidebar()" class="lg:hidden fixed top-6 right-6 text-white bg-brand-deep w-12 h-12 rounded-full z-50 shadow-xl flex items-center justify-center">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <header id="home" class="relative h-screen flex items-center px-6 md:px-20 overflow-hidden bg-brand-deep">
+            <div class="absolute inset-0 group">
+                <img id="hero-img" src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" alt="Flota" class="w-full h-full object-cover transition-all duration-700" onclick="triggerImageUpload('hero-img')">
+                <div class="absolute inset-0 hero-gradient"></div>
+                <div class="img-edit-indicator">Click para cambiar fondo</div>
+            </div>
+            
+            <div class="relative z-10 max-w-4xl">
+                <!-- Se corrigió TRANSPORTE a TRANSPORTES aquí -->
+                <div class="mb-12 flex flex-col space-y-4">
+                    <span contenteditable="true" class="edit-border text-brand-accent text-[11px] tracking-[0.5em] font-black uppercase">TRANSPORTES LLORENTE</span>
+                    <div class="h-px w-16 bg-white/30"></div>
+                </div>
+                
+                <div class="space-y-8">
+                    <h1 contenteditable="true" class="edit-border text-5xl md:text-8xl font-black text-white leading-none tracking-tighter uppercase">
+                        Excelencia <br><span class="text-slate-400 font-light italic capitalize tracking-normal">en Logística.</span>
+                    </h1>
+                    
+                    <p contenteditable="true" class="edit-border text-slate-300 text-lg md:text-xl font-light max-w-2xl leading-relaxed">
+                        Flota de vanguardia compuesta por unidades Scania, Ford y Foton. <br>
+                        <span class="text-white font-medium">Gestionada por sus propios dueños con 25 años de trayectoria.</span>
+                    </p>
+                </div>
+
+                <div class="mt-16 flex flex-wrap gap-6">
+                    <a href="#servicios" class="px-12 py-5 bg-white text-brand-deep text-[11px] font-bold tracking-[0.3em] uppercase hover:bg-brand-accent hover:text-white transition-all duration-500 shadow-2xl rounded-sm">
+                        Ver Flota
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <section id="nosotros" class="py-32 px-6 md:px-20 bg-white">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
+                <div class="relative group">
+                    <img id="about-img" src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Trayectoria" class="rounded-lg shadow-2xl grayscale hover:grayscale-0 transition-all duration-700" onclick="triggerImageUpload('about-img')">
+                    <div class="img-edit-indicator">Cambiar Imagen</div>
+                    <div class="absolute -bottom-8 -right-8 bg-brand-deep p-10 text-white hidden md:block rounded-sm shadow-2xl">
+                        <p class="text-5xl font-black mb-1">25</p>
+                        <p class="text-[10px] tracking-widest uppercase opacity-60">Años de Confianza</p>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-brand-accent text-[10px] tracking-[0.3em] font-black uppercase mb-6">Sobre la Firma</h3>
+                    <h2 contenteditable="true" class="edit-border text-4xl font-bold text-slate-900 mb-10 leading-tight">Gestión directa por sus directivos.</h2>
+                    <p contenteditable="true" class="edit-border text-slate-500 font-light leading-relaxed text-lg mb-12">
+                        En Transportes Llorente S.A., mantenemos una estructura donde la comunicación es directa con los dueños, eliminando intermediarios y asegurando soluciones inmediatas a cada requerimiento logístico.
+                    </p>
+                    <div class="grid grid-cols-2 gap-12">
+                        <div class="border-l-4 border-brand-accent pl-8">
+                            <p class="text-3xl font-black text-slate-900 uppercase">Directo</p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-2">Trato Personalizado</p>
+                        </div>
+                        <div class="border-l-4 border-brand-accent pl-8">
+                            <p class="text-3xl font-black text-slate-900 uppercase">24/7</p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-2">Disponibilidad Total</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="servicios" class="py-32 px-6 md:px-20 bg-slate-50">
+            <div class="max-w-7xl mx-auto text-center mb-20">
+                <h3 class="text-brand-accent text-[10px] tracking-[0.3em] font-black uppercase mb-4">Unidades y Capacidad</h3>
+                <h2 contenteditable="true" class="edit-border text-4xl font-bold text-slate-900">Especialidades de Transporte</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8" id="services-grid">
+                <!-- Renderizado por JS -->
+            </div>
+        </section>
+
+        <section id="adicionales" class="py-32 px-6 md:px-20 bg-brand-deep text-white">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="bg-white/5 p-12 rounded-lg border border-white/5 group hover:bg-brand-accent/10 transition-all duration-500">
+                    <i class="fas fa-satellite-dish text-4xl text-brand-accent mb-10"></i>
+                    <h4 contenteditable="true" class="edit-border text-xl font-bold uppercase tracking-wider mb-6">Seguimiento Satelital</h4>
+                    <p contenteditable="true" class="edit-border text-slate-400 font-light leading-relaxed">Control en tiempo real de toda nuestra flota Scania y Ford para su total tranquilidad.</p>
+                </div>
+                <div class="bg-white/5 p-12 rounded-lg border border-white/5 group hover:bg-brand-accent/10 transition-all duration-500">
+                    <i class="fas fa-warehouse text-4xl text-brand-accent mb-10"></i>
+                    <h4 contenteditable="true" class="edit-border text-xl font-bold uppercase tracking-wider mb-6">Galpones Propios</h4>
+                    <p contenteditable="true" class="edit-border text-slate-400 font-light leading-relaxed">Depósitos techados en Sarandí para la guarda y protección de mercaderías especiales.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq" class="py-32 px-6 md:px-20 bg-white">
+            <div class="max-w-3xl mx-auto">
+                <h3 class="text-brand-accent text-center text-[10px] tracking-[0.3em] font-black uppercase mb-12">Ayuda Corporativa</h3>
+                <div id="faq-container" class="space-y-4"></div>
+                <div class="mt-12 text-center hidden" id="faq-admin">
+                    <button onclick="addFAQ()" class="px-8 py-3 border border-brand-deep text-brand-deep text-[10px] font-bold tracking-widest uppercase hover:bg-brand-deep hover:text-white transition-all">Añadir Pregunta</button>
+                </div>
+            </div>
+        </section>
+
+        <footer id="contacto" class="bg-brand-deep text-white pt-32 pb-12 px-6 md:px-20">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-24 mb-24">
+                <div>
+                    <div class="text-2xl font-black tracking-tighter mb-10">TRANSPORTES LLORENTE <span class="font-light text-slate-500">S.A.</span></div>
+                    <div class="space-y-8 font-light text-slate-400 text-sm">
+                        <div class="flex items-start space-x-6">
+                            <i class="fas fa-map-marker-alt mt-1 text-brand-accent"></i>
+                            <p contenteditable="true" class="edit-border">Jose Ingenieros 670, Sarandí,<br>Buenos Aires, Argentina.</p>
+                        </div>
+                        <div class="flex items-start space-x-6">
+                            <i class="fas fa-phone-alt mt-1 text-brand-accent"></i>
+                            <p contenteditable="true" class="edit-border">+54 9 11 5872-2546</p>
+                        </div>
+                        <div class="flex items-start space-x-6">
+                            <i class="fas fa-envelope mt-1 text-brand-accent"></i>
+                            <p contenteditable="true" class="edit-border">transportesllorente.sa@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 rounded-lg overflow-hidden h-[450px] border border-white/5 shadow-2xl">
+                    <iframe 
+                        id="google-map"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3280.9999!2d-58.3499!3d-34.6865!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a3328e7f1e7f3b%3A0x7d6f5f9f9f9f9f9f!2sJos%C3%A9%20Ingenieros%20670%2C%20B1872AOL%20Sarand%C3%AD%2C%20Provincia%20de%20Buenos%20Aires!5e0!3m2!1ses!2sar!4v1700000000000!5m2!1ses!2sar" 
+                        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div class="border-t border-white/5 pt-12 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] font-bold tracking-[0.3em] text-slate-500 uppercase">
+                <p>&copy; 2024 TRANSPORTES LLORENTE S.A. | Logística Profesional</p>
+                <p>Lun-Vie 7:30 a 17:30 | Sáb 7:30 a 12:30</p>
+            </div>
+        </footer>
+
+        <a href="https://wa.me/5491158722546?text=Hola%20Transportes%20Llorente,%20deseo%20realizar%20una%20consulta." target="_blank" class="fixed bottom-8 right-8 bg-brand-accent text-white w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-2xl hover:scale-110 active:scale-95 transition-all z-40 border-2 border-white/10">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </main>
+
+    <script>
+        const servicesData = [
+            { title: 'Carga General', desc: 'Distribución industrial y comercial.', img: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=800' },
+            { title: 'Cargas Peligrosas', desc: 'Transporte bajo normas de seguridad.', img: 'https://images.unsplash.com/photo-1620055375841-f6746865f12e?auto=format&fit=crop&w=800' },
+            { title: 'Chasis', desc: 'Unidades Ford para entregas urbanas.', img: 'https://images.unsplash.com/photo-1586191121278-2207506d049f?auto=format&fit=crop&w=800' },
+            { title: 'Sider', desc: 'Carga y descarga lateral rápida.', img: 'https://images.unsplash.com/photo-1591768793355-74d7c80b0e9e?auto=format&fit=crop&w=800' },
+            { title: 'Cargas Sueltas', desc: 'Gestión de bultos indivisos.', img: 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800' },
+            { title: 'Semis Cortos', desc: 'Ideal para accesos restringidos.', img: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=800' },
+            { title: 'Contenedores HC', desc: 'Logística de puerto y High Cube.', img: 'https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=800' },
+            { title: 'Semi con Baranda', desc: 'Unidades versátiles para estiba.', img: 'https://images.unsplash.com/photo-1565891741441-64926e441838?auto=format&fit=crop&w=800' }
+        ];
+
+        let faqData = [
+            { q: '¿Qué tipo de flota utilizan?', a: 'Contamos con unidades Scania de última generación, Ford y Foton, adaptadas para diversos tipos de carga.' },
+            { q: '¿Tienen cobertura nacional?', a: 'Nuestra base operativa está en Sarandí, con alcance principal en AMBA y cobertura en toda la Provincia de Buenos Aires.' }
+        ];
+
+        let isEditing = false;
+        let currentImageTarget = null;
+
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = '';
+            servicesData.forEach((s, i) => {
+                const div = document.createElement('div');
+                div.className = 'group flex flex-col bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 rounded-sm border border-slate-100';
+                div.innerHTML = `
+                    <div class="relative h-44 overflow-hidden bg-slate-200">
+                        <img id="svc-img-${i}" src="${s.img}" class="w-full h-full object-cover transition-transform duration-1000 grayscale group-hover:grayscale-0 group-hover:scale-110" onclick="triggerImageUpload('svc-img-${i}')">
+                        <div class="img-edit-indicator">Cambiar Imagen</div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow">
+                        <h4 contenteditable="true" class="edit-border text-xs font-black tracking-widest uppercase mb-4 text-brand-deep">${s.title}</h4>
+                        <p contenteditable="true" class="edit-border text-xs text-slate-500 font-light leading-relaxed mb-6 flex-grow">${s.desc}</p>
+                        <button onclick="sendWhatsApp('${s.title}')" class="text-[9px] font-bold tracking-widest uppercase border-b border-slate-200 py-2 hover:text-brand-accent hover:border-brand-accent transition-all text-left">Consultar</button>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        function renderFAQs() {
+            const container = document.getElementById('faq-container');
+            container.innerHTML = '';
+            faqData.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-50 p-6 rounded-sm cursor-pointer border border-transparent hover:border-slate-200 transition-all';
+                div.innerHTML = `
+                    <div onclick="toggleFaq(${i})" class="flex justify-between items-center">
+                        <h5 contenteditable="true" class="edit-border text-[10px] font-black uppercase tracking-widest text-slate-700">${item.q}</h5>
+                        <i id="faq-icon-${i}" class="fas fa-plus text-[8px] text-slate-400"></i>
+                    </div>
+                    <p id="faq-ans-${i}" class="hidden mt-6 text-sm text-slate-500 font-light leading-relaxed border-t border-slate-200 pt-6 content-editable edit-border" contenteditable="true">${item.a}</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function triggerImageUpload(id) {
+            if (!isEditing) return;
+            currentImageTarget = id;
+            document.getElementById('imageUploader').click();
+        }
+
+        document.getElementById('imageUploader').onchange = function(e) {
+            const file = e.target.files[0];
+            if (file && currentImageTarget) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    document.getElementById(currentImageTarget).src = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        function toggleEditMode() {
+            isEditing = !isEditing;
+            document.body.classList.toggle('editing');
+            const btn = document.getElementById('editToggleBtn');
+            const faqAdmin = document.getElementById('faq-admin');
+            
+            if(isEditing) {
+                btn.innerText = 'GUARDAR CAMBIOS';
+                btn.classList.add('bg-brand-accent', 'text-white', 'border-transparent');
+                faqAdmin.classList.remove('hidden');
+                document.querySelectorAll('.edit-border').forEach(el => el.contentEditable = true);
+            } else {
+                btn.innerText = 'MODO EDICIÓN';
+                btn.classList.remove('bg-brand-accent', 'text-white', 'border-transparent');
+                faqAdmin.classList.add('hidden');
+                document.querySelectorAll('.edit-border').forEach(el => el.contentEditable = false);
+            }
+        }
+
+        function handleNavClick(e, id) {
+            if (window.innerWidth < 1024) {
+                e.preventDefault();
+                toggleSidebar();
+                setTimeout(() => {
+                    const target = document.getElementById(id);
+                    if (target) target.scrollIntoView({ behavior: 'smooth' });
+                }, 400);
+            }
+        }
+
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const overlay = document.getElementById('menu-overlay');
+            sb.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = overlay.classList.contains('active') ? 'hidden' : 'auto';
+        }
+
+        function toggleFaq(i) {
+            const ans = document.getElementById(`faq-ans-${i}`);
+            const icon = document.getElementById(`faq-icon-${i}`);
+            ans.classList.toggle('hidden');
+            icon.classList.toggle('fa-plus');
+            icon.classList.toggle('fa-minus');
+        }
+
+        function sendWhatsApp(svc) {
+            const msg = `Hola Transportes Llorente, deseo realizar una consulta sobre el servicio de ${svc}.`;
+            window.open(`https://wa.me/5491158722546?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        window.onload = () => {
+            renderServices();
+            renderFAQs();
+        };
+    </script>
+</body>
+</html>
